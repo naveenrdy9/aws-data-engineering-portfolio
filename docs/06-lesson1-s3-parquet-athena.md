@@ -5,8 +5,9 @@
 Raw CSV ni S3 lo petti, Athena lo query chesthe slow + costly. Ade data ni Parquet + Partition cheste fast + cheap - idi nuvve chesi chudali.
 
 ## PART A - VS Code lo setup (5 min)
-1. VS Code open chesi, nenu ichina folder `aws-interview-prep` open cheyi.
+1. VS Code open chesi, nenu ichina folder `aws-data-engineering-portfolio` open cheyi.
 2. Files chudu: data/raw/policies.csv, code/terraform/main.tf, code/athena/athena_queries.sql
+   (folder peru `aws-data-engineering-portfolio` - zip lo ade peru untundi)
 3. Terminal lo:
 ```bash
 aws --version

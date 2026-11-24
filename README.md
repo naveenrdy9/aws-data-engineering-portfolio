@@ -37,6 +37,7 @@ Athena / QuickSight / Tableau — dashboards & reports
 ├── code/
 │   ├── glue/bronze_to_silver.py      # Bronze -> Silver -> Gold PySpark
 │   ├── athena/athena_queries.sql     # Good vs bad Athena queries, CTAS
+│   ├── redshift/redshift_tuning.sql  # DISTKEY/SORTKEY, EXPLAIN, SVL_QLOG
 │   └── terraform/main.tf             # S3 + Glue DB + Athena Workgroup (10 GB cutoff)
 ├── data/
 │   ├── raw/policies.csv              # 100 AAA policies
@@ -45,10 +46,13 @@ Athena / QuickSight / Tableau — dashboards & reports
 │   ├── 01-day1-30-onboarding-kt.md
 │   ├── 02-live-lab-s3-glue-athena.md
 │   ├── 03-incident-playbook-30min-to-3hrs.md
+│   ├── 04-eli-lilly-new-client-brief.md
 │   ├── 05-jira-ticket-to-solution.md
 │   ├── 06-lesson1-s3-parquet-athena.md
 │   ├── 07-lesson2-glue-bronze-silver.md
-│   └── 08-company-perspective-ticket-to-work.md
+│   ├── 08-company-perspective-ticket-to-work.md
+│   ├── 09-how-to-push-to-github.md
+│   └── 10-lesson3-redshift-tuning.md
 └── .gitignore
 ```
 
@@ -58,7 +62,10 @@ Athena / QuickSight / Tableau — dashboards & reports
 3. Create the bucket with Terraform:
    ```bash
    cd code/terraform
-   terraform init && terraform plan && terraform apply
+   terraform init
+   terraform fmt && terraform validate
+   terraform plan -var env=dev
+   terraform apply -var env=dev
    ```
 4. Upload Bronze data:
    ```bash
