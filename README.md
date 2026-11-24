@@ -31,37 +31,32 @@ S3 Gold — Parquet, business-ready
 Athena / QuickSight / Tableau — dashboards & reports
 ```
 
-## Repo structure
+## Repo structure - ONE AWS folder, ONE folder per tool
 ```
 .
-├── code/
-│   ├── glue/bronze_to_silver.py      # Bronze -> Silver -> Gold PySpark
-│   ├── athena/athena_queries.sql     # Good vs bad Athena queries, CTAS
-│   ├── redshift/redshift_tuning.sql  # DISTKEY/SORTKEY, EXPLAIN, SVL_QLOG
-│   └── terraform/main.tf             # S3 + Glue DB + Athena Workgroup (10 GB cutoff)
-├── data/
-│   ├── raw/policies.csv              # 100 AAA policies
-│   └── raw/claims.json               # 60 AAA claims, nested incident
-├── docs/
-│   ├── 01-day1-30-onboarding-kt.md
-│   ├── 02-live-lab-s3-glue-athena.md
-│   ├── 03-incident-playbook-30min-to-3hrs.md
-│   ├── 04-eli-lilly-new-client-brief.md
-│   ├── 05-jira-ticket-to-solution.md
-│   ├── 06-lesson1-s3-parquet-athena.md
-│   ├── 07-lesson2-glue-bronze-silver.md
-│   ├── 08-company-perspective-ticket-to-work.md
-│   ├── 09-how-to-push-to-github.md
-│   └── 10-lesson3-redshift-tuning.md
+├── aws/                     # Main AWS folder
+│   ├── s3/                  # S3: bucket, Terraform, sample-data, Lesson 1
+│   ├── athena/              # Athena: queries, CTAS, Workgroup
+│   ├── glue/                # Glue: Bronze -> Silver -> Gold PySpark
+│   ├── redshift/            # Redshift: DISTKEY, SORTKEY, EXPLAIN
+│   ├── lambda/              # Lambda: S3 trigger, small jobs
+│   ├── airflow/             # Airflow / MWAA: DAGs, scheduling
+│   ├── emr/                 # EMR: large Spark clusters
+│   ├── iam-security/        # IAM, Lake Formation, KMS, governance
+│   ├── monitoring/          # CloudWatch, alarms, incident flow
+│   └── terraform-common/    # Shared Terraform
+├── data/                    # Original sample data
+├── docs/                    # Company, onboarding, Jira, incident playbooks
 └── .gitignore
 ```
+Each tool folder has its own README, code, sample data and docs. Search by tool name, open that folder only.
 
 ## Quick start — Lesson 1 (15 minutes)
 1. Clone this repo, open it in VS Code.
 2. Check tools: `aws --version`, `terraform --version`
 3. Create the bucket with Terraform:
    ```bash
-   cd code/terraform
+   cd aws/s3/terraform
    terraform init
    terraform fmt && terraform validate
    terraform plan -var env=dev
@@ -69,9 +64,9 @@ Athena / QuickSight / Tableau — dashboards & reports
    ```
 4. Upload Bronze data:
    ```bash
-   aws s3 cp ../../data/raw/policies.csv s3://<your-bucket>/policies/year=2026/month=11/day=24/
+   aws s3 cp ../sample-data/policies.csv s3://<your-bucket>/policies/year=2026/month=11/day=24/
    ```
-5. In Athena, run the queries in `code/athena/athena_queries.sql`.
+5. In Athena, run the queries in `aws/athena/athena_queries.sql`.
    Full steps: `docs/06-lesson1-s3-parquet-athena.md`
 
 ## How work flows in a company
