@@ -13,7 +13,7 @@ terraform {
   required_providers { aws = { source = "hashicorp/aws", version = "~> 5.0" } }
 }
 
-provider "aws" { region = "us-east-1" }
+provider "aws" { region = "us-east-2" } # SCP p-3i3nuztk denies s3:CreateBucket in us-east-1; us-east-2 works (verified 2026-11-25)
 
 variable "env" { default = "dev" } # dev / qa / prod - same code, different tfvars
 
@@ -47,7 +47,11 @@ resource "aws_s3_bucket_versioning" "raw" {
 }
 resource "aws_s3_bucket_server_side_encryption_configuration" "raw" {
   bucket = aws_s3_bucket.raw.id
-  rule { apply_server_side_encryption_by_default { sse_algorithm = "aws:kms" } }
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "aws:kms"
+    }
+  }
 }
 
 # Glue service role - the crawler needs this to exist. Without it,

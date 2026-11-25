@@ -6,7 +6,7 @@ Raw CSV ni S3 lo petti, Athena lo query chesthe slow + costly. Ade data ni Parqu
 
 ## PART A - VS Code lo setup (5 min)
 1. VS Code open chesi, nenu ichina folder `aws-data-engineering-portfolio` open cheyi.
-2. Files chudu: data/raw/policies.csv, code/terraform/main.tf, code/athena/athena_queries.sql
+2. Files chudu: aws/s3/sample-data/policies.csv, aws/s3/terraform/main.tf, aws/athena/athena_queries.sql
    (folder peru `aws-data-engineering-portfolio` - zip lo ade peru untundi)
 3. Terminal lo:
 ```bash
@@ -17,10 +17,10 @@ python3 --version
 Error vasthe screenshot pettu, nenu fix chepthanu.
 
 ## PART B - S3 Bucket - Terraform way (companies lo idi)
-File: code/terraform/main.tf - bucket name comes from `var.env`, so do NOT edit
+File: aws/s3/terraform/main.tf - bucket name comes from `var.env`, so do NOT edit
 the file to rename the bucket. Run with `env=dev` first:
 ```bash
-cd code/terraform
+cd aws/s3/terraform
 terraform init
 terraform fmt; terraform validate
 terraform plan -var env=dev
@@ -36,8 +36,9 @@ Terraform lo chesthe Git lo proof untundi, Console lo chesthe undadu - ade diffe
 
 ## PART C - Upload Bronze
 ```bash
-aws s3 cp ../../data/raw/policies.csv s3://<nee-bucket>/policies/year=2026/month=11/day=24/policies.csv
-aws s3 cp ../../data/raw/claims.json s3://<nee-bucket>/claims/year=2026/month=11/day=24/claims.json
+aws s3 cp aws/s3/sample-data/policies.csv s3://aaa-insurance-raw-dev/policies/year=2026/month=11/day=24/
+aws s3 cp aws/s3/sample-data/claims.json s3://aaa-insurance-raw-dev/claims/year=2026/month=11/day=24/
+# NOTE: run these from the repo root. If you are still in aws/s3/terraform, use ../sample-data/policies.csv instead, or cd ../../.. first - cd ../.. alone lands in aws/, not the repo root.
 aws s3 ls s3://<nee-bucket>/policies/year=2026/month=11/day=24/ --recursive
 ```
 Console way: S3 > bucket > Upload > policies.csv select > Upload.
@@ -66,8 +67,11 @@ Athena result kindha chudu: Data scanned - chinna data kabatti KBs lo untundi, k
 ## PART E - Fast way - CTAS to Parquet
 ```sql
 CREATE TABLE aaa_insurance_dev.silver_policies_parquet
-WITH (format='PARQUET', external_location='s3://<nee-bucket>/silver/policies/', partitioned_by=ARRAY['state'])
+WITH (format='PARQUET', external_location='s3://aaa-insurance-silver-dev/policies-ctas/', partitioned_by=ARRAY['state'])
 AS SELECT policy_id, customer_id, product, premium, start_date, status, state FROM aaa_insurance_dev.raw_policies_csv;
+-- WARNING: `s3://aaa-insurance-silver-dev/policies/` vadakandi - adi Lesson 2 Glue job
+-- (`aws/glue/bronze_to_silver.py`) output location. CTAS ki `policies-ctas/` matrame vadandi,
+-- lekunte Glue job malli run ayyaka ee CTAS data overwrite avuthundi.
 ```
 Ippudu ee query run cheyi:
 ```sql
