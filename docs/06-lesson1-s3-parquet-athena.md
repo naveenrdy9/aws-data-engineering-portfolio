@@ -12,7 +12,8 @@ Raw CSV ni S3 lo petti, Athena lo query chesthe slow + costly. Ade data ni Parqu
 ```bash
 aws --version
 terraform --version
-python3 --version
+python --version
+REM Windows lo `python` vadandi, `python3` kadu - Windows lo python3 command undadu.
 ```
 Error vasthe screenshot pettu, nenu fix chepthanu.
 

@@ -2,14 +2,17 @@
 -- Cost rule: Athena = $5 per TB scanned. Partition + column pruning = 90% saving.
 
 -- 1. Fast: partition pruning + only 2 columns
+-- Run ONLY after Lesson 2 Step 4: the silver_policies table is created there,
+-- the Glue script itself only writes Parquet files to S3.
 SELECT state, SUM(premium) AS total_premium, COUNT(*) AS policies
-FROM silver_policies
+FROM aaa_insurance_dev.silver_policies
 WHERE state = 'TX'            -- scans ONLY TX partition
 GROUP BY state;
 
 -- 2. Claims by incident type - Gold table, tiny scan
+-- Same: gold_claims_by_state is created in Lesson 2 Step 4, after the Glue job.
 SELECT state, incident_type, total_claim_amount, claim_count
-FROM gold_claims_by_state
+FROM aaa_insurance_dev.gold_claims_by_state
 ORDER BY total_claim_amount DESC LIMIT 10;
 
 -- 3. SLOW / BAD (interview trap): SELECT * on raw CSV, no partition
