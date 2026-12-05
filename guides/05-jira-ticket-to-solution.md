@@ -1,4 +1,4 @@
-# Jira Ticket - Assign ayinaka Solution varaku - AAA Example
+# Jira Ticket: From Assignment to Solution — Insurance Client Example
 ## Representative scenario
 
 ## Example Ticket
@@ -9,20 +9,20 @@ Acceptance Criteria:
 - Total claim amount must match Silver table exactly (no change in numbers)
 - Cost per run < $0.50 scanned
 
-## Step 1 - Ticket chaduvu (15 min)
-- Description, Acceptance Criteria, attachments, comments chaduvu.
-- Doubt unte ticket lo ne comment: "Source table silver_claims na, raw_claims na? Business date enti?"
+## Step 1 - Read the ticket (15 min)
+- Read the description, acceptance criteria, attachments, and comments.
+- If you have a doubt, comment on the ticket itself: "Source table silver_claims or raw_claims? What is the business date?"
 - Do not start code before this is clear.
 
 ## Step 2 - Reproduce (30 min)
-- Athena History lo slow query run ID teeskoni, Data Scanned chudu: e.g. 850 GB scanned.
-- Query chudu: SELECT * FROM raw_claims_csv WHERE state='TX' - partition ledu, Parquet kadu.
-- Evidence ticket lo pettu: screenshot / query ID / scanned GB.
+- Take the slow query run ID from Athena History and check Data Scanned: e.g. 850 GB scanned.
+- Check the query: SELECT * FROM raw_claims_csv WHERE state='TX' - no partition, not Parquet.
+- Put the evidence on the ticket: screenshot / query ID / scanned GB.
 
 ## Step 3 - Design + Lead approval (15 min)
 - Fix plan: CSV -> Parquet CTAS, partition by state, only needed columns.
-- Lead ki cheppu: "Numbers maravu, format matrame maruthundi, DEV lo test chesthanu."
-- Approval lekunda prod lo cheyaku.
+- Tell the Lead: "Numbers will not change, only the format will change, I will test in DEV."
+- Do not do it in prod without approval.
 
 ## Step 4 - Branch + Code (DEV only)
 ```bash
@@ -35,18 +35,18 @@ git push origin fix/DE-1245-athena-texas-claims
 ## Step 5 - Test in DEV/QA
 - Row count: raw 60 vs silver 60? Sum claim_amount same?
 - Time: 12 min -> 1.5 min? Scanned: 850 GB -> 62 GB?
-- Results ticket lo pettu.
+- Put the results on the ticket.
 
 ## Step 6 - PR -> Review -> QA -> Prod
-PR lo: What changed, Why, Test evidence, Rollback plan.
-Reviewer comments fix cheyi. QA validates. UAT/Business approves if needed.
+In the PR: What changed, Why, Test evidence, Rollback plan.
+Fix the reviewer comments. QA validates. UAT/Business approves if needed.
 CI/CD deploys to PROD. You monitor first prod run in CloudWatch/Athena History.
 
 ## Step 7 - Close
 Jira status: Done. Comment: Before/After time, cost, counts. Runbook update if needed.
-Scrum lo cheppedi: "Yesterday DE-1245 reproduce chesanu, Today fix DEV lo test chesanu, Blocker ledu."
+What to say in Scrum: "Yesterday I reproduced DE-1245, today I tested the fix in DEV, no blocker."
 
-## Scrum lo ticket ela assign avuthundi?
-Sprint Planning (2 weeks): Product Owner priority chepthadu, team estimate chesthundi (Story Points), Lead assign chesthadu.
-Daily Standup: blocker unte akkada cheppali.
-Backlog Refinement: next sprint tickets clarify chestharu.
+## How does a ticket get assigned in Scrum?
+Sprint Planning (2 weeks): the Product Owner sets the priority, the team estimates (Story Points), the Lead assigns.
+Daily Standup: if there is a blocker, say it there.
+Backlog Refinement: clarify the next sprint tickets.

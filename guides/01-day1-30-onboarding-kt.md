@@ -2,11 +2,11 @@
 ## Status: Representative scenario - NOT a claim about a specific client production system
 Use this as a checklist to follow in a NEW company. Adapt names, tools and owners after KT.
 
-## AAA Insurance first - Business in 2 minutes
+## Insurance Client first - Business in 2 minutes
 A customer buys a policy, pays premium, files a claim after an incident.
 Source of Truth: Policy Admin system for policy/premium, Claims system for claim amount/status.
 Your Gold output answers: total premium by state, total claims by incident type, loss ratio = claims / premium.
-BNY Mellon second - same pattern, different domain: a fund/account holds securities, trades settle, NAV is calculated daily.
+Finance Client second - same pattern, different domain: a fund/account holds securities, trades settle, NAV is calculated daily.
 Source of Truth: custody / fund-accounting system for holdings, trades and prices. Gold output: NAV by fund/date, reconciliation breaks.
 
 ## Day 1 - Access only, no prod changes

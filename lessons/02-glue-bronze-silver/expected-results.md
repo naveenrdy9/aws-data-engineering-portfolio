@@ -2,7 +2,7 @@
 
 ## Glue job run
 
-- Job: `aaa-bronze-to-silver-dev` (Spark, Glue 4.0, Python 3, G.1X, 5 workers)
+- Job: `insurance-bronze-to-silver-dev` (Spark, Glue 4.0, Python 3, G.1X, 5 workers)
 - First run: Succeeded, start 14:36:08, end 14:37:28
 - Duration: **1m 13s** (start-up 7 seconds), **0.101944 DPU hours**
 - Run id: `jr_840bee04a5d37f1d5e0d948dfe76031528612b0458433639559-90411669024a3`
@@ -10,7 +10,7 @@
 
 ## Validation 1 - Silver row count (04-validate-count.sql)
 
-- `SELECT COUNT(*) FROM aaa_insurance_dev.silver_policies;` = **100**
+- `SELECT COUNT(*) FROM insurance_client_dev.silver_policies;` = **100**
 - Run time 499 ms. Exactly the 100 unique policies from Bronze.
 
 ## Validation 2 - policies per state (05-validate-state-counts.sql)

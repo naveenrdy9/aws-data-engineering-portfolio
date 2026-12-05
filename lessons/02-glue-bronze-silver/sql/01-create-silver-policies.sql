@@ -6,10 +6,10 @@
 -- `state` is the partition column, so it is listed separately, not as a
 -- file column (Spark writes `state` only in the folder name, state=TX/).
 
-CREATE EXTERNAL TABLE IF NOT EXISTS aaa_insurance_dev.silver_policies (
+CREATE EXTERNAL TABLE IF NOT EXISTS insurance_client_dev.silver_policies (
   policy_id string, customer_id string, product string,
   premium decimal(10,2), start_date date, status string
 )
 PARTITIONED BY (state string)
 STORED AS PARQUET
-LOCATION 's3://aaa-insurance-silver-dev/policies/';
+LOCATION 's3://insurance-client-silver-dev/policies/';

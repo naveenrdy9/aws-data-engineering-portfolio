@@ -14,12 +14,14 @@ the verified ones.
 ## Domains used for examples
 | Order | Domain | Example data |
 |---|---|---|
-| 1 | AAA Insurance (representative) | `policies.csv`, `claims.json` — policy, premium, claim |
-| 2 | BNY Mellon Financial (representative) | transactions, accounts, NAV — see `guides/` |
-| New client | Eli Lilly Pharma (readiness brief) | clinical / manufacturing / commercial — see `guides/04-eli-lilly-new-client-brief.md` |
+| 1 | Insurance Client (representative) | `policies.csv`, `claims.json` — policy, premium, claim |
+| 2 | Finance Client (representative) | transactions, accounts, NAV — see `guides/` |
+| New client | Pharma Client (readiness brief) | clinical / manufacturing / commercial — see `guides/04-pharma-client-brief.md` |
 
-Keep the domains separate. AAA examples use AAA data, BNY examples use BNY data,
-and Eli Lilly rules stay in its own brief. Never mix them.
+Keep the domains separate. Insurance Client examples use insurance data, Finance Client examples use finance data,
+and Pharma Client rules stay in its own brief. Never mix them.
+
+> **Note on names:** the AWS resource names in this repo use the generic prefix `insurance-client-` (for example `insurance-client-raw-dev`, `insurance_client_dev`, `insurance-analytics-dev`). They are lab labels for the insurance example, not a real client name. No real client is named anywhere in this repo.
 
 ## Prerequisites — before Lesson 1
 - An AWS account (a basic/free-tier account is enough for these labs).
@@ -61,7 +63,7 @@ Each lesson folder has everything you need, in run order:
 ├── data/                      # The only sample data: data/raw/policies.csv (100 rows)
 │   └── raw/                   #   and data/raw/claims.json (60 rows)
 ├── guides/                    # Read alongside the lessons: onboarding, Jira ticket
-│                              #   flow, incident playbook, Eli Lilly brief, GitHub push
+│                              #   flow, incident playbook, Pharma Client brief, GitHub push
 ├── reference/                 # Future lessons (stubs for now): Lambda, Airflow,
 │                              #   EMR, monitoring, IAM/security
 └── .gitignore

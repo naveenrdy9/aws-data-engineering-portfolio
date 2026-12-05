@@ -4,5 +4,5 @@
 -- that is what Athena charges for ($5 per TB scanned).
 
 SELECT state, COUNT(*) c, SUM(premium) total
-FROM aaa_insurance_dev.raw_policies_csv
+FROM insurance_client_dev.raw_policies_csv
 GROUP BY state;

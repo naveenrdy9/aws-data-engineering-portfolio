@@ -4,6 +4,6 @@
 -- Compare the "Data scanned" number with the slow query.
 
 SELECT state, SUM(premium)
-FROM aaa_insurance_dev.silver_policies_parquet
+FROM insurance_client_dev.silver_policies_parquet
 WHERE state='TX'
 GROUP BY state;

@@ -1,13 +1,13 @@
 # LESSON 3 - Redshift Tuning (JD focus: Performance Optimisation)
 ## Do this only after Lesson 2 - Silver Parquet must already be in S3.
-## Representative scenario - AAA sample data. NOT a real client's production data.
+## Representative scenario - Insurance Client sample data. NOT a real client's production data.
 
 ## Status (2026-12-05)
-Lesson 2 is complete and verified: Glue job `aaa-bronze-to-silver-dev` succeeded,
+Lesson 2 is complete and verified: Glue job `insurance-bronze-to-silver-dev` succeeded,
 Silver COUNT(*) = 100, Gold top-5 matches the source data exactly. So the Lesson 3
 prerequisite is met - Silver Parquet is in S3 at
-`s3://aaa-insurance-silver-dev/policies/` (partitioned by state) and
-`s3://aaa-insurance-silver-dev/claims/` (partitioned by status).
+`s3://insurance-client-silver-dev/policies/` (partitioned by state) and
+`s3://insurance-client-silver-dev/claims/` (partitioned by status).
 Not done yet: the Redshift Serverless workgroup does not exist yet, and no IAM role
 exists yet for Redshift to read S3. Both are Step 0 below. After the lab, pause or
 delete the workgroup - otherwise it keeps costing money.
@@ -23,14 +23,13 @@ it as a table, and query it fast with SQL. Athena is serverless. Redshift runs o
 cluster or a Serverless workgroup. When a dashboard asks the same query every day,
 putting it in Redshift is better - the answer is fast and the cost is predictable.
 
-## 2. Why do we use it? (business use case - AAA first)
-At AAA, the business team asks every day: "How much are the Collision claims in Texas?
+## 2. Why do we use it? (business use case - Insurance Client first)
+At the Insurance Client, the business team asks every day: "How much are the Collision claims in Texas?
 Is it more than last month?" In Athena, every run scans S3 again. In a Redshift Gold
 table, the dashboard answers in seconds.
-At BNY Mellon the same pattern applies, only the domain changes: a daily NAV table,
-queried by fund_id and valuation_date. Keep the two separate - AAA examples with AAA
-data, BNY examples with BNY data. Never mix them.
-Eli Lilly (the new client, pharma) is separate again - do not mix pharma rules in here.
+At the Finance Client the same pattern applies, only the domain changes: a daily NAV table,
+queried by fund_id and valuation_date. Keep the two separate - Insurance Client examples with insurance data, Finance Client examples with finance data. Never mix them.
+Pharma Client (the new client, pharma) is separate again - do not mix pharma rules in here.
 
 ## 3. Architecture
 ```
@@ -42,7 +41,7 @@ QuickSight / Tableau / Power BI → Business users
 ```
 
 ## 4. Source systems & Source of truth
-Source of truth: Policy Admin / Claims system (AAA representative scenario). Bronze
+Source of truth: Policy Admin / Claims system (Insurance Client representative scenario). Bronze
 (Lesson 1) and Silver (Lesson 2) came from there. Do not create new data in Redshift -
 COPY the Silver Parquet. The numbers in Redshift must match Silver. If they do not,
 that is a load mistake, not tuning.
@@ -92,7 +91,7 @@ File: `lessons/03-redshift-tuning/sql/redshift_tuning.sql` - the section numbers
    (`state=TX/`), not in the Parquet file - that is how partitioning works, and the
    Athena table knows `state` only because it is declared as a partition column.
    Redshift COPY reads only the file contents, so a plain
-   `COPY ... FROM 's3://aaa-insurance-silver-dev/policies/'` would load `state` as
+   `COPY ... FROM 's3://insurance-client-silver-dev/policies/'` would load `state` as
    NULL (or fail with an unmatched-columns error - AWS docs: COPY maps fields to
    columns in order by default, and a column list loads only the columns present in
    the file, filling the omitted column with NULL). The fix in the SQL file is:
@@ -159,7 +158,7 @@ This lesson lives on this branch - it was not pushed straight to main.
 - In prod, never do a full reload - use the Section 7 incremental pattern.
 - COPY needs an IAM role and workgroup access - the Platform team gives it, you do
   not create it yourself.
-- At Eli Lilly (new client, pharma): never put patient/trial data on a laptop or in
+- At the Pharma Client (new client, pharma): never put patient/trial data on a laptop or in
   Slack like lab data. Validation, lineage and audit trail are strict - on Day 1,
   follow exactly the rules your Lead gives you.
 

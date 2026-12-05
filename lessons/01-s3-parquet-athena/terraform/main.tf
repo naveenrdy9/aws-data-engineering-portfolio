@@ -19,19 +19,19 @@ variable "env" { default = "dev" } # dev / qa / prod - same code, different tfva
 
 # S3 buckets - versioning + encryption + lifecycle (no public access)
 resource "aws_s3_bucket" "raw" {
-  bucket = "aaa-insurance-raw-${var.env}"
+  bucket = "insurance-client-raw-${var.env}"
   tags = { Environment = var.env, Owner = "data-engineering", PII = "yes" }
 }
 resource "aws_s3_bucket" "silver" {
-  bucket = "aaa-insurance-silver-${var.env}"
+  bucket = "insurance-client-silver-${var.env}"
   tags = { Environment = var.env, Owner = "data-engineering" }
 }
 resource "aws_s3_bucket" "gold" {
-  bucket = "aaa-insurance-gold-${var.env}"
+  bucket = "insurance-client-gold-${var.env}"
   tags = { Environment = var.env, Owner = "data-engineering" }
 }
 resource "aws_s3_bucket" "athena_results" {
-  bucket = "aaa-athena-results-${var.env}"
+  bucket = "insurance-client-athena-results-${var.env}"
   tags = { Environment = var.env, Owner = "data-engineering" }
 }
 resource "aws_s3_bucket_public_access_block" "raw" {
@@ -57,7 +57,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "raw" {
 # Glue service role - the crawler needs this to exist. Without it,
 # `terraform plan` fails with "Reference to undeclared resource".
 resource "aws_iam_role" "glue" {
-  name = "aaa-glue-service-role-${var.env}"
+  name = "insurance-glue-service-role-${var.env}"
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -72,7 +72,7 @@ resource "aws_iam_role_policy_attachment" "glue_service" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSGlueServiceRole"
 }
 resource "aws_iam_role_policy" "glue_s3" {
-  name = "aaa-glue-s3-${var.env}"
+  name = "insurance-glue-s3-${var.env}"
   role = aws_iam_role.glue.id
   policy = jsonencode({
     Version = "2012-10-17"
@@ -89,10 +89,10 @@ resource "aws_iam_role_policy" "glue_s3" {
 }
 
 # Glue Database + Crawler (catalog = Source of Truth for Athena)
-resource "aws_glue_catalog_database" "insurance" { name = "aaa_insurance_${var.env}" }
+resource "aws_glue_catalog_database" "insurance" { name = "insurance_client_${var.env}" }
 
 resource "aws_glue_crawler" "policies" {
-  name          = "aaa-policies-crawler-${var.env}"
+  name          = "insurance-policies-crawler-${var.env}"
   role          = aws_iam_role.glue.arn
   database_name = aws_glue_catalog_database.insurance.name
   s3_target { path = "s3://${aws_s3_bucket.raw.bucket}/policies/" }
@@ -100,7 +100,7 @@ resource "aws_glue_crawler" "policies" {
 
 # Athena Workgroup - COST CONTROL (the Performance Optimisation answer)
 resource "aws_athena_workgroup" "main" {
-  name = "aaa-analytics-${var.env}"
+  name = "insurance-analytics-${var.env}"
   configuration {
     # CTAS needs its own external_location (Silver bucket), so do NOT enforce
     # the workgroup's central output location. Terraform leaves this on by

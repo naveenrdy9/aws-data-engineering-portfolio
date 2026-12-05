@@ -2,4 +2,4 @@
 -- Run this after 01-create-silver-policies.sql, before any query on the table.
 -- (The Gold table is not partitioned, so it needs no MSCK REPAIR.)
 
-MSCK REPAIR TABLE aaa_insurance_dev.silver_policies;
+MSCK REPAIR TABLE insurance_client_dev.silver_policies;

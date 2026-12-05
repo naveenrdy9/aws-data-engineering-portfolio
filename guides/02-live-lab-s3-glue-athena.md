@@ -1,4 +1,4 @@
-# Live Lab - S3 -> Glue -> Athena - AAA Insurance sample data
+# Live Lab - S3 -> Glue -> Athena - Insurance Client sample data
 ## Technical demonstration - use your OWN basic AWS account, small sample data only. Watch cost.
 Sample files already in workspace: data/raw/policies.csv (100 rows), data/raw/claims.json (60 rows, nested incident)
 
@@ -22,7 +22,7 @@ aws s3 cp data/raw/claims.json  s3://<your-bucket>-raw-dev/claims/year=2026/mont
 Bronze = raw as-is. No cleaning here.
 
 ## Step 3 - Glue Crawler -> Data Catalog
-Glue > Crawlers > Create: database aaa_insurance_dev, S3 path .../policies/, IAM role with S3 read + Glue write.
+Glue > Crawlers > Create: database insurance_client_dev, S3 path .../policies/, IAM role with S3 read + Glue write.
 Run crawler. Check Tables: schema inferred. If a new partition arrives, run `MSCK REPAIR TABLE silver_policies;` or re-run crawler.
 
 ## Step 4 - Glue Job: Bronze -> Silver (lessons/02-glue-bronze-silver/glue/bronze_to_silver.py)
@@ -39,7 +39,7 @@ Join claims_clean to policies_clean on policy_id, groupBy(state, incident_type),
 Write to s3://...-gold-dev/claims_by_state/ as Parquet.
 
 ## Step 6 - Athena (lessons/01-s3-parquet-athena/sql/ and lessons/02-glue-bronze-silver/sql/)
-Workgroup: aaa-analytics-dev, output to s3://...-athena-results-dev/
+Workgroup: insurance-analytics-dev, output to s3://...-athena-results-dev/
 Good query (partition pruning):
 ```sql
 SELECT state, SUM(premium) AS total_premium, COUNT(*) AS policies
@@ -48,7 +48,7 @@ FROM silver_policies WHERE state='TX' GROUP BY state;
 Bad query to avoid: SELECT * FROM raw CSV with no WHERE - scans everything, $5/TB.
 CTAS to convert once:
 ```sql
-CREATE TABLE silver_policies_parquet WITH (format='PARQUET', external_location='s3://.../', partitioned_by=ARRAY['state']) AS SELECT policy_id, customer_id, product, premium, start_date, status, state FROM aaa_insurance_dev.raw_policies_csv;
+CREATE TABLE silver_policies_parquet WITH (format='PARQUET', external_location='s3://.../', partitioned_by=ARRAY['state']) AS SELECT policy_id, customer_id, product, premium, start_date, status, state FROM insurance_client_dev.raw_policies_csv;
 ```
 
 ## Step 7 - Validate (QA in miniature)
@@ -57,6 +57,6 @@ CREATE TABLE silver_policies_parquet WITH (format='PARQUET', external_location='
 - Null check: policy_id IS NULL = 0
 - Re-run job: same output? Idempotent? Overwrite mode means yes for this demo.
 
-## BNY Mellon - same lab, different tables
+## Finance Client - same lab, different tables
 Replace policies->accounts, claims->transactions (see doc §9.3: TX1001, ACC001, DEPOSIT, 15000, USD, SETTLED).
 Partition by business_date + fund/account, same Bronze/Silver/Gold steps.

@@ -1,17 +1,17 @@
-# AAA Insurance - Bronze -> Silver - Glue PySpark
+# Insurance Client - Bronze -> Silver - Glue PySpark
 # Bronze: raw CSV/JSON as-is from S3. Silver: cleaned, typed, partitioned Parquet
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, to_date, upper, trim, when
 from pyspark.sql.types import DecimalType
 
-spark = SparkSession.builder.appName("aaa-bronze-to-silver").getOrCreate()
+spark = SparkSession.builder.appName("insurance-bronze-to-silver").getOrCreate()
 
 # 1. READ BRONZE - policies CSV (raw, no cleaning yet)
 policies = spark.read.option("header", True).csv(
-    "s3://aaa-insurance-raw-dev/policies/year=2026/month=11/day=24/"
+    "s3://insurance-client-raw-dev/policies/year=2026/month=11/day=24/"
 )
 claims = spark.read.json(
-    "s3://aaa-insurance-raw-dev/claims/year=2026/month=11/day=24/"
+    "s3://insurance-client-raw-dev/claims/year=2026/month=11/day=24/"
 )
 
 # 2. CLEAN + TYPE - Silver rules: trim, null check, premium > 0, valid date
@@ -37,10 +37,10 @@ claims_clean = (claims
 # WHY Parquet + partition? Athena scans only needed columns/partitions.
 # 1 TB CSV scan = $5. Same data in Parquet, 1 column = ~$0.15-0.50
 policies_clean.write.mode("overwrite").partitionBy("state").parquet(
-    "s3://aaa-insurance-silver-dev/policies/"
+    "s3://insurance-client-silver-dev/policies/"
 )
 claims_clean.write.mode("overwrite").partitionBy("status").parquet(
-    "s3://aaa-insurance-silver-dev/claims/"
+    "s3://insurance-client-silver-dev/claims/"
 )
 
 # 4. GOLD - Business-ready aggregate for BI (QuickSight/Tableau)
@@ -49,5 +49,5 @@ gold = claims_clean.join(policies_clean, "policy_id", "left") \
     .agg({"claim_amount": "sum", "claim_id": "count"}) \
     .withColumnRenamed("sum(claim_amount)", "total_claim_amount") \
     .withColumnRenamed("count(claim_id)", "claim_count")
-gold.write.mode("overwrite").parquet("s3://aaa-insurance-gold-dev/claims_by_state/")
+gold.write.mode("overwrite").parquet("s3://insurance-client-gold-dev/claims_by_state/")
 print(f"Policies silver: {policies_clean.count()}, Claims silver: {claims_clean.count()}")

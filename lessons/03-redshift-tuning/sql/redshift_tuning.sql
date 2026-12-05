@@ -1,9 +1,9 @@
 -- ============================================================================
 -- LESSON 3 - Redshift Tuning (Performance Optimisation)
--- AAA Insurance, representative scenario - NOT a real client's production data
+-- Insurance Client, representative scenario - NOT a real client's production data
 -- Run this ONLY after Lesson 2: Silver Parquet must already be in S3.
---   s3://aaa-insurance-silver-dev/policies/   (partitioned by state)
---   s3://aaa-insurance-silver-dev/claims/    (partitioned by status)
+--   s3://insurance-client-silver-dev/policies/   (partitioned by state)
+--   s3://insurance-client-silver-dev/claims/    (partitioned by status)
 -- Replace <iam-role-arn> with your own values.
 -- A Redshift Serverless workgroup can run this - no cluster to manage.
 -- Do not forget to pause/delete the workgroup after the lab - it costs money.
@@ -12,7 +12,7 @@
 -- ============================================================================
 
 -- 0. SETUP - schema (dev only, not prod)
-CREATE SCHEMA IF NOT EXISTS aaa_dev;
+CREATE SCHEMA IF NOT EXISTS insurance_client_dev;
 
 -- ============================================================================
 -- 1. BAD vs GOOD - same data, same query, different table design
@@ -22,7 +22,7 @@ CREATE SCHEMA IF NOT EXISTS aaa_dev;
 -- ============================================================================
 
 -- BAD tables (baseline - measure this first)
-CREATE TABLE IF NOT EXISTS aaa_dev.policies_bad (
+CREATE TABLE IF NOT EXISTS insurance_client_dev.policies_bad (
   policy_id   VARCHAR(20),
   customer_id VARCHAR(20),
   product     VARCHAR(20),
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS aaa_dev.policies_bad (
   status      VARCHAR(20)
 );
 
-CREATE TABLE IF NOT EXISTS aaa_dev.claims_bad (
+CREATE TABLE IF NOT EXISTS insurance_client_dev.claims_bad (
   claim_id      VARCHAR(20),
   policy_id     VARCHAR(20),
   claim_amount  DECIMAL(12,2),
@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS aaa_dev.claims_bad (
 );
 
 -- GOOD tables (tuned - same columns, different storage layout)
-CREATE TABLE IF NOT EXISTS aaa_dev.policies_good (
+CREATE TABLE IF NOT EXISTS insurance_client_dev.policies_good (
   policy_id   VARCHAR(20),
   customer_id VARCHAR(20),
   product     VARCHAR(20),
@@ -56,7 +56,7 @@ DISTSTYLE KEY
 DISTKEY (policy_id)
 SORTKEY (start_date);
 
-CREATE TABLE IF NOT EXISTS aaa_dev.claims_good (
+CREATE TABLE IF NOT EXISTS insurance_client_dev.claims_good (
   claim_id      VARCHAR(20),
   policy_id     VARCHAR(20),
   claim_amount  DECIMAL(12,2),
@@ -89,136 +89,136 @@ SORTKEY (claim_date);
 -- ============================================================================
 
 -- 2a. POLICIES BAD - one state folder at a time (files have no `state` column)
-COPY aaa_dev.policies_bad (policy_id, customer_id, product, premium, start_date, status)
-FROM 's3://aaa-insurance-silver-dev/policies/state=CA/'
+COPY insurance_client_dev.policies_bad (policy_id, customer_id, product, premium, start_date, status)
+FROM 's3://insurance-client-silver-dev/policies/state=CA/'
 IAM_ROLE '<iam-role-arn>'
 FORMAT AS PARQUET;
-UPDATE aaa_dev.policies_bad SET state = 'CA' WHERE state IS NULL;
+UPDATE insurance_client_dev.policies_bad SET state = 'CA' WHERE state IS NULL;
 
-COPY aaa_dev.policies_bad (policy_id, customer_id, product, premium, start_date, status)
-FROM 's3://aaa-insurance-silver-dev/policies/state=FL/'
+COPY insurance_client_dev.policies_bad (policy_id, customer_id, product, premium, start_date, status)
+FROM 's3://insurance-client-silver-dev/policies/state=FL/'
 IAM_ROLE '<iam-role-arn>'
 FORMAT AS PARQUET;
-UPDATE aaa_dev.policies_bad SET state = 'FL' WHERE state IS NULL;
+UPDATE insurance_client_dev.policies_bad SET state = 'FL' WHERE state IS NULL;
 
-COPY aaa_dev.policies_bad (policy_id, customer_id, product, premium, start_date, status)
-FROM 's3://aaa-insurance-silver-dev/policies/state=NY/'
+COPY insurance_client_dev.policies_bad (policy_id, customer_id, product, premium, start_date, status)
+FROM 's3://insurance-client-silver-dev/policies/state=NY/'
 IAM_ROLE '<iam-role-arn>'
 FORMAT AS PARQUET;
-UPDATE aaa_dev.policies_bad SET state = 'NY' WHERE state IS NULL;
+UPDATE insurance_client_dev.policies_bad SET state = 'NY' WHERE state IS NULL;
 
-COPY aaa_dev.policies_bad (policy_id, customer_id, product, premium, start_date, status)
-FROM 's3://aaa-insurance-silver-dev/policies/state=OH/'
+COPY insurance_client_dev.policies_bad (policy_id, customer_id, product, premium, start_date, status)
+FROM 's3://insurance-client-silver-dev/policies/state=OH/'
 IAM_ROLE '<iam-role-arn>'
 FORMAT AS PARQUET;
-UPDATE aaa_dev.policies_bad SET state = 'OH' WHERE state IS NULL;
+UPDATE insurance_client_dev.policies_bad SET state = 'OH' WHERE state IS NULL;
 
-COPY aaa_dev.policies_bad (policy_id, customer_id, product, premium, start_date, status)
-FROM 's3://aaa-insurance-silver-dev/policies/state=TX/'
+COPY insurance_client_dev.policies_bad (policy_id, customer_id, product, premium, start_date, status)
+FROM 's3://insurance-client-silver-dev/policies/state=TX/'
 IAM_ROLE '<iam-role-arn>'
 FORMAT AS PARQUET;
-UPDATE aaa_dev.policies_bad SET state = 'TX' WHERE state IS NULL;
+UPDATE insurance_client_dev.policies_bad SET state = 'TX' WHERE state IS NULL;
 
 -- 2b. POLICIES GOOD - same pattern, tuned table
-COPY aaa_dev.policies_good (policy_id, customer_id, product, premium, start_date, status)
-FROM 's3://aaa-insurance-silver-dev/policies/state=CA/'
+COPY insurance_client_dev.policies_good (policy_id, customer_id, product, premium, start_date, status)
+FROM 's3://insurance-client-silver-dev/policies/state=CA/'
 IAM_ROLE '<iam-role-arn>'
 FORMAT AS PARQUET;
-UPDATE aaa_dev.policies_good SET state = 'CA' WHERE state IS NULL;
+UPDATE insurance_client_dev.policies_good SET state = 'CA' WHERE state IS NULL;
 
-COPY aaa_dev.policies_good (policy_id, customer_id, product, premium, start_date, status)
-FROM 's3://aaa-insurance-silver-dev/policies/state=FL/'
+COPY insurance_client_dev.policies_good (policy_id, customer_id, product, premium, start_date, status)
+FROM 's3://insurance-client-silver-dev/policies/state=FL/'
 IAM_ROLE '<iam-role-arn>'
 FORMAT AS PARQUET;
-UPDATE aaa_dev.policies_good SET state = 'FL' WHERE state IS NULL;
+UPDATE insurance_client_dev.policies_good SET state = 'FL' WHERE state IS NULL;
 
-COPY aaa_dev.policies_good (policy_id, customer_id, product, premium, start_date, status)
-FROM 's3://aaa-insurance-silver-dev/policies/state=NY/'
+COPY insurance_client_dev.policies_good (policy_id, customer_id, product, premium, start_date, status)
+FROM 's3://insurance-client-silver-dev/policies/state=NY/'
 IAM_ROLE '<iam-role-arn>'
 FORMAT AS PARQUET;
-UPDATE aaa_dev.policies_good SET state = 'NY' WHERE state IS NULL;
+UPDATE insurance_client_dev.policies_good SET state = 'NY' WHERE state IS NULL;
 
-COPY aaa_dev.policies_good (policy_id, customer_id, product, premium, start_date, status)
-FROM 's3://aaa-insurance-silver-dev/policies/state=OH/'
+COPY insurance_client_dev.policies_good (policy_id, customer_id, product, premium, start_date, status)
+FROM 's3://insurance-client-silver-dev/policies/state=OH/'
 IAM_ROLE '<iam-role-arn>'
 FORMAT AS PARQUET;
-UPDATE aaa_dev.policies_good SET state = 'OH' WHERE state IS NULL;
+UPDATE insurance_client_dev.policies_good SET state = 'OH' WHERE state IS NULL;
 
-COPY aaa_dev.policies_good (policy_id, customer_id, product, premium, start_date, status)
-FROM 's3://aaa-insurance-silver-dev/policies/state=TX/'
+COPY insurance_client_dev.policies_good (policy_id, customer_id, product, premium, start_date, status)
+FROM 's3://insurance-client-silver-dev/policies/state=TX/'
 IAM_ROLE '<iam-role-arn>'
 FORMAT AS PARQUET;
-UPDATE aaa_dev.policies_good SET state = 'TX' WHERE state IS NULL;
+UPDATE insurance_client_dev.policies_good SET state = 'TX' WHERE state IS NULL;
 
 -- 2c. CLAIMS BAD - one status folder at a time (files have no `status` column)
-COPY aaa_dev.claims_bad (claim_id, policy_id, claim_amount, claim_date, incident_type, incident_city)
-FROM 's3://aaa-insurance-silver-dev/claims/status=APPROVED/'
+COPY insurance_client_dev.claims_bad (claim_id, policy_id, claim_amount, claim_date, incident_type, incident_city)
+FROM 's3://insurance-client-silver-dev/claims/status=APPROVED/'
 IAM_ROLE '<iam-role-arn>'
 FORMAT AS PARQUET;
-UPDATE aaa_dev.claims_bad SET status = 'APPROVED' WHERE status IS NULL;
+UPDATE insurance_client_dev.claims_bad SET status = 'APPROVED' WHERE status IS NULL;
 
-COPY aaa_dev.claims_bad (claim_id, policy_id, claim_amount, claim_date, incident_type, incident_city)
-FROM 's3://aaa-insurance-silver-dev/claims/status=PENDING/'
+COPY insurance_client_dev.claims_bad (claim_id, policy_id, claim_amount, claim_date, incident_type, incident_city)
+FROM 's3://insurance-client-silver-dev/claims/status=PENDING/'
 IAM_ROLE '<iam-role-arn>'
 FORMAT AS PARQUET;
-UPDATE aaa_dev.claims_bad SET status = 'PENDING' WHERE status IS NULL;
+UPDATE insurance_client_dev.claims_bad SET status = 'PENDING' WHERE status IS NULL;
 
-COPY aaa_dev.claims_bad (claim_id, policy_id, claim_amount, claim_date, incident_type, incident_city)
-FROM 's3://aaa-insurance-silver-dev/claims/status=REJECTED/'
+COPY insurance_client_dev.claims_bad (claim_id, policy_id, claim_amount, claim_date, incident_type, incident_city)
+FROM 's3://insurance-client-silver-dev/claims/status=REJECTED/'
 IAM_ROLE '<iam-role-arn>'
 FORMAT AS PARQUET;
-UPDATE aaa_dev.claims_bad SET status = 'REJECTED' WHERE status IS NULL;
+UPDATE insurance_client_dev.claims_bad SET status = 'REJECTED' WHERE status IS NULL;
 
 -- 2d. CLAIMS GOOD - same pattern, tuned table
-COPY aaa_dev.claims_good (claim_id, policy_id, claim_amount, claim_date, incident_type, incident_city)
-FROM 's3://aaa-insurance-silver-dev/claims/status=APPROVED/'
+COPY insurance_client_dev.claims_good (claim_id, policy_id, claim_amount, claim_date, incident_type, incident_city)
+FROM 's3://insurance-client-silver-dev/claims/status=APPROVED/'
 IAM_ROLE '<iam-role-arn>'
 FORMAT AS PARQUET;
-UPDATE aaa_dev.claims_good SET status = 'APPROVED' WHERE status IS NULL;
+UPDATE insurance_client_dev.claims_good SET status = 'APPROVED' WHERE status IS NULL;
 
-COPY aaa_dev.claims_good (claim_id, policy_id, claim_amount, claim_date, incident_type, incident_city)
-FROM 's3://aaa-insurance-silver-dev/claims/status=PENDING/'
+COPY insurance_client_dev.claims_good (claim_id, policy_id, claim_amount, claim_date, incident_type, incident_city)
+FROM 's3://insurance-client-silver-dev/claims/status=PENDING/'
 IAM_ROLE '<iam-role-arn>'
 FORMAT AS PARQUET;
-UPDATE aaa_dev.claims_good SET status = 'PENDING' WHERE status IS NULL;
+UPDATE insurance_client_dev.claims_good SET status = 'PENDING' WHERE status IS NULL;
 
-COPY aaa_dev.claims_good (claim_id, policy_id, claim_amount, claim_date, incident_type, incident_city)
-FROM 's3://aaa-insurance-silver-dev/claims/status=REJECTED/'
+COPY insurance_client_dev.claims_good (claim_id, policy_id, claim_amount, claim_date, incident_type, incident_city)
+FROM 's3://insurance-client-silver-dev/claims/status=REJECTED/'
 IAM_ROLE '<iam-role-arn>'
 FORMAT AS PARQUET;
-UPDATE aaa_dev.claims_good SET status = 'REJECTED' WHERE status IS NULL;
+UPDATE insurance_client_dev.claims_good SET status = 'REJECTED' WHERE status IS NULL;
 
 -- After COPY, update statistics - otherwise the planner picks a wrong plan
-ANALYZE aaa_dev.policies_bad;
-ANALYZE aaa_dev.claims_bad;
-ANALYZE aaa_dev.policies_good;
-ANALYZE aaa_dev.claims_good;
+ANALYZE insurance_client_dev.policies_bad;
+ANALYZE insurance_client_dev.claims_bad;
+ANALYZE insurance_client_dev.policies_good;
+ANALYZE insurance_client_dev.claims_good;
 
 -- ============================================================================
 -- 3. QA FIRST - bad vs good counts / sums must be SAME (numbers must not change)
 -- If there is a mismatch, it is not tuning - it is a load mistake, fix that first.
 -- ============================================================================
 
-SELECT 'policies_bad'  AS tbl, COUNT(*) AS rows, SUM(premium) AS total_premium FROM aaa_dev.policies_bad
+SELECT 'policies_bad'  AS tbl, COUNT(*) AS rows, SUM(premium) AS total_premium FROM insurance_client_dev.policies_bad
 UNION ALL
-SELECT 'policies_good', COUNT(*), SUM(premium) FROM aaa_dev.policies_good
+SELECT 'policies_good', COUNT(*), SUM(premium) FROM insurance_client_dev.policies_good
 UNION ALL
-SELECT 'claims_bad',   COUNT(*), SUM(claim_amount) FROM aaa_dev.claims_bad
+SELECT 'claims_bad',   COUNT(*), SUM(claim_amount) FROM insurance_client_dev.claims_bad
 UNION ALL
-SELECT 'claims_good',  COUNT(*), SUM(claim_amount) FROM aaa_dev.claims_good;
+SELECT 'claims_good',  COUNT(*), SUM(claim_amount) FROM insurance_client_dev.claims_good;
 
 -- New checks - all must return 0. If state/status is NULL, Section 2 was run
 -- the old way (whole-prefix COPY) and the load must be redone.
 -- Expect: policies 100 rows, claims 60 rows, claim total 782151.26.
-SELECT COUNT(*) AS null_state_policies_bad  FROM aaa_dev.policies_bad  WHERE state IS NULL
+SELECT COUNT(*) AS null_state_policies_bad  FROM insurance_client_dev.policies_bad  WHERE state IS NULL
 UNION ALL
-SELECT COUNT(*) FROM aaa_dev.policies_good WHERE state IS NULL
+SELECT COUNT(*) FROM insurance_client_dev.policies_good WHERE state IS NULL
 UNION ALL
-SELECT COUNT(*) FROM aaa_dev.claims_bad   WHERE status IS NULL
+SELECT COUNT(*) FROM insurance_client_dev.claims_bad   WHERE status IS NULL
 UNION ALL
-SELECT COUNT(*) FROM aaa_dev.claims_good  WHERE status IS NULL
+SELECT COUNT(*) FROM insurance_client_dev.claims_good  WHERE status IS NULL
 UNION ALL
-SELECT COUNT(*) FROM aaa_dev.claims_good  WHERE claim_date IS NULL;
+SELECT COUNT(*) FROM insurance_client_dev.claims_good  WHERE claim_date IS NULL;
 
 -- ============================================================================
 -- 4. THE QUERY - Texas claims by state + incident type (DE-1245 pattern)
@@ -229,8 +229,8 @@ SELECT COUNT(*) FROM aaa_dev.claims_good  WHERE claim_date IS NULL;
 SELECT p.state, c.incident_type,
        SUM(c.claim_amount) AS total_claim_amount,
        COUNT(*) AS claim_count
-FROM aaa_dev.claims_bad c
-JOIN aaa_dev.policies_bad p ON c.policy_id = p.policy_id
+FROM insurance_client_dev.claims_bad c
+JOIN insurance_client_dev.policies_bad p ON c.policy_id = p.policy_id
 WHERE c.claim_date >= DATE '2026-11-01'
 GROUP BY p.state, c.incident_type
 ORDER BY total_claim_amount DESC;
@@ -240,8 +240,8 @@ EXPLAIN
 SELECT p.state, c.incident_type,
        SUM(c.claim_amount) AS total_claim_amount,
        COUNT(*) AS claim_count
-FROM aaa_dev.claims_bad c
-JOIN aaa_dev.policies_bad p ON c.policy_id = p.policy_id
+FROM insurance_client_dev.claims_bad c
+JOIN insurance_client_dev.policies_bad p ON c.policy_id = p.policy_id
 WHERE c.claim_date >= DATE '2026-11-01'
 GROUP BY p.state, c.incident_type;
 
@@ -249,8 +249,8 @@ GROUP BY p.state, c.incident_type;
 SELECT p.state, c.incident_type,
        SUM(c.claim_amount) AS total_claim_amount,
        COUNT(*) AS claim_count
-FROM aaa_dev.claims_good c
-JOIN aaa_dev.policies_good p ON c.policy_id = p.policy_id
+FROM insurance_client_dev.claims_good c
+JOIN insurance_client_dev.policies_good p ON c.policy_id = p.policy_id
 WHERE c.claim_date >= DATE '2026-11-01'
 GROUP BY p.state, c.incident_type
 ORDER BY total_claim_amount DESC;
@@ -260,8 +260,8 @@ EXPLAIN
 SELECT p.state, c.incident_type,
        SUM(c.claim_amount) AS total_claim_amount,
        COUNT(*) AS claim_count
-FROM aaa_dev.claims_good c
-JOIN aaa_dev.policies_good p ON c.policy_id = p.policy_id
+FROM insurance_client_dev.claims_good c
+JOIN insurance_client_dev.policies_good p ON c.policy_id = p.policy_id
 WHERE c.claim_date >= DATE '2026-11-01'
 GROUP BY p.state, c.incident_type;
 
@@ -285,7 +285,7 @@ LIMIT 10;
 -- SORTKEY(total_claim_amount): top states come back fast.
 -- ============================================================================
 
-CREATE TABLE IF NOT EXISTS aaa_dev.gold_claims_by_state (
+CREATE TABLE IF NOT EXISTS insurance_client_dev.gold_claims_by_state (
   state              VARCHAR(2),
   incident_type      VARCHAR(30),
   total_claim_amount DECIMAL(14,2),
@@ -296,16 +296,16 @@ DISTKEY (state)
 SORTKEY (total_claim_amount);
 
 -- Full refresh (ok for small lab data - in prod use the section 7 incremental pattern)
-TRUNCATE aaa_dev.gold_claims_by_state;
+TRUNCATE insurance_client_dev.gold_claims_by_state;
 
-INSERT INTO aaa_dev.gold_claims_by_state
+INSERT INTO insurance_client_dev.gold_claims_by_state
 SELECT p.state, c.incident_type,
        SUM(c.claim_amount), COUNT(*)
-FROM aaa_dev.claims_good c
-JOIN aaa_dev.policies_good p ON c.policy_id = p.policy_id
+FROM insurance_client_dev.claims_good c
+JOIN insurance_client_dev.policies_good p ON c.policy_id = p.policy_id
 GROUP BY p.state, c.incident_type;
 
-SELECT * FROM aaa_dev.gold_claims_by_state
+SELECT * FROM insurance_client_dev.gold_claims_by_state
 ORDER BY total_claim_amount DESC LIMIT 10;
 
 -- ============================================================================
@@ -317,21 +317,21 @@ ORDER BY total_claim_amount DESC LIMIT 10;
 -- folder, not a claim_date folder - there is no claim_date= folder in S3.
 -- ============================================================================
 
--- CREATE TABLE aaa_dev.claims_staging (LIKE aaa_dev.claims_good);
--- COPY aaa_dev.claims_staging (claim_id, policy_id, claim_amount, claim_date, incident_type, incident_city)
--- FROM 's3://aaa-insurance-silver-dev/claims/status=APPROVED/'
+-- CREATE TABLE insurance_client_dev.claims_staging (LIKE insurance_client_dev.claims_good);
+-- COPY insurance_client_dev.claims_staging (claim_id, policy_id, claim_amount, claim_date, incident_type, incident_city)
+-- FROM 's3://insurance-client-silver-dev/claims/status=APPROVED/'
 -- IAM_ROLE '<iam-role-arn>' FORMAT AS PARQUET;
 -- BEGIN;
--- DELETE FROM aaa_dev.claims_good WHERE claim_date = DATE '2026-11-20';
--- INSERT INTO aaa_dev.claims_good SELECT * FROM aaa_dev.claims_staging;
+-- DELETE FROM insurance_client_dev.claims_good WHERE claim_date = DATE '2026-11-20';
+-- INSERT INTO insurance_client_dev.claims_good SELECT * FROM insurance_client_dev.claims_staging;
 -- COMMIT;
--- VACUUM DELETE ONLY aaa_dev.claims_good;  -- clean up space from deleted rows
--- ANALYZE aaa_dev.claims_good;
+-- VACUUM DELETE ONLY insurance_client_dev.claims_good;  -- clean up space from deleted rows
+-- ANALYZE insurance_client_dev.claims_good;
 
 -- ============================================================================
 -- 8. CLEANUP (after the lab) - to stop the cost
--- DROP TABLE aaa_dev.policies_bad;  DROP TABLE aaa_dev.claims_bad;
--- DROP TABLE aaa_dev.policies_good; DROP TABLE aaa_dev.claims_good;
--- DROP TABLE aaa_dev.gold_claims_by_state;
+-- DROP TABLE insurance_client_dev.policies_bad;  DROP TABLE insurance_client_dev.claims_bad;
+-- DROP TABLE insurance_client_dev.policies_good; DROP TABLE insurance_client_dev.claims_good;
+-- DROP TABLE insurance_client_dev.gold_claims_by_state;
 -- Pause/delete the Redshift Serverless workgroup.
 -- ============================================================================

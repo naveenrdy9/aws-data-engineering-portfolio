@@ -15,7 +15,7 @@
 - Check CloudWatch + Spark UI: which stage is stuck? Shuffle size? One task running 2h while others finish in 2 min = DATA SKEW.
 
 ## Data Skew - the Performance Optimisation answer
-Example AAA: 80% claims are TX. GroupBy(state) puts TX on one executor.
+Example Insurance Client: 80% claims are TX. GroupBy(state) puts TX on one executor.
 Checks: Spark UI > Stages > Task time distribution, shuffle read/write.
 Fixes (in DEV first, test with same data):
 - Broadcast Join for small dimension: `broadcast(policies_df)` when policies < ~10 MB / 200 MB threshold in your env.
@@ -40,9 +40,9 @@ Fixes (in DEV first, test with same data):
 
 ## Measurable result - how to state it truthfully for YOUR lab
 Lab example format: "In my lab, Glue job went from X min to Y min after partitioning by state and converting CSV to Parquet, scanned data in Athena fell from A GB to B GB."
-Do not invent prod numbers for AAA/BNY.
+Do not invent prod numbers for Insurance Client/Finance Client.
 
 ## Escalation
 - 30 min over SLA: inform Lead
-- Data wrong / money impact (BNY NAV, AAA claim totals): escalate immediately to Lead + Data Owner + Prod Support, stop downstream if told.
+- Data wrong / money impact (Finance Client NAV, Insurance Client claim totals): escalate immediately to Lead + Data Owner + Prod Support, stop downstream if told.
 - Permission error: IAM / Security ticket with exact error, role, resource ARN, time. Do not share credentials.

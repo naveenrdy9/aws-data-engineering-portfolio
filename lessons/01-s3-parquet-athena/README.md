@@ -1,4 +1,4 @@
-# LESSON 1 - S3 + Parquet + Athena - AAA Insurance
+# LESSON 1 - S3 + Parquet + Athena - Insurance Client
 ## Use sample data you already have: policies.csv (100 rows), claims.json (60 rows)
 
 ## Goal in 1 line
@@ -32,7 +32,7 @@ terraform plan -var env=dev
 terraform apply -var env=dev
 # Type yes when asked. The buckets will be created.
 ```
-If `apply` says `BucketAlreadyExists` for `aaa-insurance-raw-dev` (bucket names
+If `apply` says `BucketAlreadyExists` for `insurance-client-raw-dev` (bucket names
 are global), use a unique suffix instead - `terraform apply -var env=dev-<your-name>-2026`
 - and use that same suffix in the `aws s3 cp` commands below and in
 `lessons/02-glue-bronze-silver/glue/bronze_to_silver.py` (it uses the `-dev` bucket names).
@@ -41,31 +41,31 @@ With Terraform, the proof is in Git. With the Console, there is no proof - that 
 
 ## PART C - Upload Bronze
 ```bash
-aws s3 cp data/raw/policies.csv s3://aaa-insurance-raw-dev/policies/year=2026/month=11/day=24/
-aws s3 cp data/raw/claims.json s3://aaa-insurance-raw-dev/claims/year=2026/month=11/day=24/
+aws s3 cp data/raw/policies.csv s3://insurance-client-raw-dev/policies/year=2026/month=11/day=24/
+aws s3 cp data/raw/claims.json s3://insurance-client-raw-dev/claims/year=2026/month=11/day=24/
 # NOTE: run these from the repo root. If you are still in lessons/01-s3-parquet-athena/terraform, use ../../../data/raw/policies.csv instead, or cd ../../.. first - cd ../.. alone lands in lessons/01-s3-parquet-athena/, not the repo root.
-aws s3 ls s3://aaa-insurance-raw-dev/policies/year=2026/month=11/day=24/ --recursive
+aws s3 ls s3://insurance-client-raw-dev/policies/year=2026/month=11/day=24/ --recursive
 ```
 Console way: S3 > bucket > Upload > select policies.csv > Upload.
 
 ## PART D - Athena - First query (the slow way - learn by seeing it)
 Athena Console > Query Editor > create the database:
 ```sql
-CREATE DATABASE IF NOT EXISTS aaa_insurance_dev;
+CREATE DATABASE IF NOT EXISTS insurance_client_dev;
 ```
 External table on the raw CSV:
 ```sql
-CREATE EXTERNAL TABLE IF NOT EXISTS aaa_insurance_dev.raw_policies_csv (
+CREATE EXTERNAL TABLE IF NOT EXISTS insurance_client_dev.raw_policies_csv (
   policy_id string, customer_id string, product string, state string,
   premium double, start_date string, status string
 )
 ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
-LOCATION 's3://aaa-insurance-raw-dev/policies/year=2026/month=11/day=24/'
+LOCATION 's3://insurance-client-raw-dev/policies/year=2026/month=11/day=24/'
 TBLPROPERTIES ('skip.header.line.count'='1');
 ```
 Run:
 ```sql
-SELECT state, COUNT(*) c, SUM(premium) total FROM aaa_insurance_dev.raw_policies_csv GROUP BY state;
+SELECT state, COUNT(*) c, SUM(premium) total FROM insurance_client_dev.raw_policies_csv GROUP BY state;
 ```
 Look under the Athena result for Data scanned. With small data it is in KB, but in real work it is GBs or TBs. Cost = $5 per TB scanned.
 
@@ -85,10 +85,10 @@ Athena read the entire file because a CSV has no partitioning and no column prun
 
 ## PART E - Fast way - CTAS to Parquet
 ```sql
-CREATE TABLE aaa_insurance_dev.silver_policies_parquet
-WITH (format='PARQUET', external_location='s3://aaa-insurance-silver-dev/policies-ctas/', partitioned_by=ARRAY['state'])
-AS SELECT policy_id, customer_id, product, premium, start_date, status, state FROM aaa_insurance_dev.raw_policies_csv;
--- WARNING: do NOT use `s3://aaa-insurance-silver-dev/policies/` - that is the Lesson 2 Glue job
+CREATE TABLE insurance_client_dev.silver_policies_parquet
+WITH (format='PARQUET', external_location='s3://insurance-client-silver-dev/policies-ctas/', partitioned_by=ARRAY['state'])
+AS SELECT policy_id, customer_id, product, premium, start_date, status, state FROM insurance_client_dev.raw_policies_csv;
+-- WARNING: do NOT use `s3://insurance-client-silver-dev/policies/` - that is the Lesson 2 Glue job
 -- (`lessons/02-glue-bronze-silver/glue/bronze_to_silver.py`) output location. Use `policies-ctas/` only for the CTAS,
 -- or the Glue job will overwrite this CTAS data when it runs again.
 -- NOTE: if this CTAS fails with "enforces a centralized output location", the
@@ -98,7 +98,7 @@ AS SELECT policy_id, customer_id, product, premium, start_date, status, state FR
 ```
 Now run this query:
 ```sql
-SELECT state, SUM(premium) FROM aaa_insurance_dev.silver_policies_parquet WHERE state='TX' GROUP BY state;
+SELECT state, SUM(premium) FROM insurance_client_dev.silver_policies_parquet WHERE state='TX' GROUP BY state;
 ```
 Expected: TX, 17 rows, 49597.96. This query reads only the TX partition. That is the point to explain in a job: Partition Pruning + Columnar format = lower cost.
 
