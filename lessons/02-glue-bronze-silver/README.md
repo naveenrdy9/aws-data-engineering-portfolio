@@ -3,15 +3,20 @@
 
 ## What Glue does
 Glue is the ETL service. You give it a Python/PySpark script, it runs Spark for you, no cluster to manage.
-Your script is already in aws/glue/bronze_to_silver.py
-(same file also copied at code/glue/bronze_to_silver.py).
+Your script is already in lessons/02-glue-bronze-silver/glue/bronze_to_silver.py
 
 ## Step 1 - Glue Crawler (Catalog)
 Crawler already exists - Terraform created it in Lesson 1, so do NOT create a new one.
 Glue Console > Crawlers > aaa-policies-crawler-dev > Run.
 - Data source: S3 path s3://aaa-insurance-raw-dev/policies/
 - Database: aaa_insurance_dev
-- Run crawler. Check Tables: raw_policies_csv schema appears.
+- Run crawler. Check Tables: a table named `policies` appears — the crawler
+  names the table after the S3 folder `policies/`, NOT `raw_policies_csv`
+  (AWS Glue docs: "The name of the table is based on the Amazon S3 prefix
+  or folder name"). Lesson 1 already created `raw_policies_csv` manually in
+  Athena, so do NOT run the crawler expecting that name, and do NOT query
+  `policies` for the Lesson 1 slow/fast comparison — use `raw_policies_csv`.
+  The crawler table is a second view of the same S3 data.
 Note: this crawler only catalogues the raw policies CSV. It does NOT create the
 Silver/Gold tables in Step 4 - those need the DDL there, after the Glue job runs.
 
@@ -35,7 +40,12 @@ Glue Console > Jobs > Create job
 ## Step 4 - Create the Silver/Gold tables, then validate in Athena
 The Glue script only writes Parquet files to S3 - it does NOT create Athena tables.
 So Step 4 queries would fail with "table does not exist" if you skip this DDL.
-Run this in Athena first (Workgroup aaa-analytics-dev, Database aaa_insurance_dev):
+Run these in Athena first (Workgroup aaa-analytics-dev, Database aaa_insurance_dev) —
+ONE statement at a time. The Athena editor rejects a pasted block with
+"Only one sql statement is allowed", so run the CREATE for silver_policies,
+then MSCK REPAIR, then the CREATE for gold_claims_by_state, each as its own run.
+The same statements are saved as files in `sql/` (01 to 06, in run order) —
+copy one file at a time into the Athena editor:
 ```sql
 CREATE EXTERNAL TABLE IF NOT EXISTS aaa_insurance_dev.silver_policies (
   policy_id string, customer_id string, product string,
@@ -59,13 +69,16 @@ not a file column - that is why it is listed separately. The Gold table is not
 partitioned, so no MSCK REPAIR is needed for it. The claims Silver files at
 s3://aaa-insurance-silver-dev/claims/ (partitioned by status) are written by the
 same job; no query in this lesson reads them yet.
-Then validate:
+Then validate — again one query at a time (same one-statement rule):
 ```sql
 SELECT COUNT(*) FROM aaa_insurance_dev.silver_policies; -- expect 100: 100 unique policies, all premiums > 0
 SELECT state, COUNT(*) FROM aaa_insurance_dev.silver_policies GROUP BY state;
 SELECT * FROM aaa_insurance_dev.gold_claims_by_state ORDER BY total_claim_amount DESC LIMIT 5;
 ```
 If counts mismatch Bronze, check the filter step - that is your QA.
+Verified end to end 2026-12-05: COUNT(*) = 100; Gold top-5 matches the source
+data exactly (OH Water 81222.26/4, OH Fire 73416.01/5, NY Collision 63799.91/3,
+TX Theft 60021.13/5, FL Water 56154.40/4); 18 groups, 60 claims, 782151.26 total.
 
 ## Step 5 - If job is slow (preview of incident playbook)
 Check Glue Job Run > Logs > Spark UI link. Look for one task taking much longer = skew.

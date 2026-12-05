@@ -6,7 +6,7 @@
 # at all - `var.env` was commented out but used everywhere, and the Glue
 # crawler referred to `aws_iam_role.glue`, which did not exist. Both are
 # fixed below. The Athena results bucket (referenced by the workgroup) and
-# the Silver/Gold buckets (used by code/glue/bronze_to_silver.py) are now
+# the Silver/Gold buckets (used by lessons/02-glue-bronze-silver/glue/bronze_to_silver.py) are now
 # created here too, so the names match when env=dev.
 
 terraform {
@@ -102,6 +102,11 @@ resource "aws_glue_crawler" "policies" {
 resource "aws_athena_workgroup" "main" {
   name = "aaa-analytics-${var.env}"
   configuration {
+    # CTAS needs its own external_location (Silver bucket), so do NOT enforce
+    # the workgroup's central output location. Terraform leaves this on by
+    # default, and with it on CTAS fails with "enforces a centralized
+    # output location". Verified 2026-12-03.
+    enforce_workgroup_configuration = false
     result_configuration { output_location = "s3://${aws_s3_bucket.athena_results.bucket}/" }
     # Stop runaway queries: max 10 GB scanned per query in Dev
     bytes_scanned_cutoff_per_query = 10737418240

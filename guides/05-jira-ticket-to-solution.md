@@ -28,7 +28,7 @@ Acceptance Criteria:
 ```bash
 git checkout main; git pull
 git checkout -b fix/DE-1245-athena-texas-claims
-# edit sql/athena_queries.sql + terraform for workgroup limit if needed
+# edit lessons/01-s3-parquet-athena/sql/ + terraform for workgroup limit if needed
 git add .; git commit -m "DE-1245: Convert claims to partitioned Parquet, add state filter"
 git push origin fix/DE-1245-athena-texas-claims
 ```
